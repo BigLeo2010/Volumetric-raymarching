@@ -22,6 +22,7 @@ public:
     glm::vec3 camForward;
     glm::vec3 camRight;
     glm::vec3 camUp;
+    bool camMov;
 
     int width;
     int height;

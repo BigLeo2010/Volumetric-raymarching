@@ -49,6 +49,8 @@ void Camera::Inputs(GLFWwindow* window, float deltaTime, bool canRotate) {
 			return;
 		}
 
+		camMov = true;
+
 		double mouseX, mouseY;
 		glfwGetCursorPos(window, &mouseX, &mouseY);
 
@@ -67,6 +69,7 @@ void Camera::Inputs(GLFWwindow* window, float deltaTime, bool canRotate) {
 	else if (glfwGetMouseButton(window, GLFW_MOUSE_BUTTON_RIGHT) == GLFW_RELEASE) {
 		glfwSetInputMode(window, GLFW_CURSOR, GLFW_CURSOR_NORMAL);
 		firstClick = true;
+		camMov = false;
 
 		if (canRotate) {
 			yaw += deltaTime * -20.0f;

@@ -28,6 +28,8 @@ public:
 
 	static bool smoothing;
 	static bool use_dvr;
+	static bool optimize_in_mov;
+	static float cameraSensitivity;
 
 	static ImGradient gradient;
 	static ImGradientMark* draggingMark;

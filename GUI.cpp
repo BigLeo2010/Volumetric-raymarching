@@ -13,6 +13,8 @@ float GUI::clipZ = 2.0f;
 
 bool GUI::smoothing = false;
 bool GUI::use_dvr = false;
+bool GUI::optimize_in_mov = true;
+float GUI::cameraSensitivity = 0.5f;
 
 ImGradient GUI::gradient;
 ImGradientMark* GUI::draggingMark = nullptr;
@@ -85,6 +87,7 @@ void GUI::UniformValues(Shader& shader) {
     shader.SetFloat("clipZ", clipZ);
     shader.SetBool("STBNsmooth", smoothing);
     shader.SetBool("use_dvr", use_dvr);
+    shader.SetBool("optimize_in_mov", optimize_in_mov);
 
     glActiveTexture(GL_TEXTURE5);
     glBindTexture(GL_TEXTURE_1D, colorID);
@@ -117,8 +120,10 @@ void GUI::CreateGUI(double fps, Texture& noise3DTexture, bool& canRotate) {
         ImGui::SliderFloat("Мин. плотность", &isoMin, 0.0f, 1.0f);
         ImGui::SliderFloat("Макс. плотность", &isoMax, 0.0f, 1.0f);
 
+        ImGui::Text("Отрисовка:");
         ImGui::Checkbox("STBN", &smoothing);
         ImGui::Checkbox("Полупрозрачность", &use_dvr);
+        ImGui::Checkbox("Оптимизация при движении камеры", &optimize_in_mov);
 
         ImGui::Text("Срез по осям:");
         ImGui::SliderFloat("Ось -X", &negClipX, -2.0f, 2.0f);
@@ -128,7 +133,9 @@ void GUI::CreateGUI(double fps, Texture& noise3DTexture, bool& canRotate) {
         ImGui::SliderFloat("Ось Y", &clipY, -2.0f, 2.0f);
         ImGui::SliderFloat("Ось Z", &clipZ, -2.0f, 2.0f);
 
+        ImGui::Text("Управление:");
         ImGui::Checkbox("Вращение", &canRotate);
+        ImGui::SliderFloat("Чувствительность", &cameraSensitivity, 0, 2);
 
         ImGui::Separator();
         ImGui::Text("Цветовая палитра:");

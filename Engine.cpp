@@ -86,11 +86,14 @@ void Engine::Render(Shader& shaderProgram) {
 
 	VAO1->Bind();
 
+	pCamera->sensitivity = settings.cameraSensitivity;
+
 	shaderProgram.SetVec3("camera_position", pCamera->Position.x, pCamera->Position.y, pCamera->Position.z);
 
 	shaderProgram.SetVec3("camForward", pCamera->camForward.x, pCamera->camForward.y, pCamera->camForward.z);
 	shaderProgram.SetVec3("camRight", pCamera->camRight.x, pCamera->camRight.y, pCamera->camRight.z);
 	shaderProgram.SetVec3("camUp", pCamera->camUp.x, pCamera->camUp.y, pCamera->camUp.z);
+	shaderProgram.SetBool("camMov", pCamera->camMov);
 }
 
 void Engine::UIEnd(Shader& shaderProgram) {

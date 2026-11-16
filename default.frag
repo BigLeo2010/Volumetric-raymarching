@@ -7,6 +7,7 @@ uniform vec3 camera_position;
 uniform vec3 camForward; 
 uniform vec3 camRight;
 uniform vec3 camUp;
+uniform bool camMov;
 uniform sampler3D uNoise;
 uniform sampler3D uNormal;
 uniform float isoMin;
@@ -17,6 +18,7 @@ uniform int frameIndex;
 
 uniform bool STBNsmooth;
 uniform bool use_dvr;
+uniform bool optimize_in_mov;
 
 uniform float negClipX;
 uniform float negClipY;
@@ -67,6 +69,7 @@ vec3 getVolumeNormal(vec3 uvw) {
 }
 
 vec3 light_position = vec3(0.0, 5.0, 5.0);
+float NUM_OF_STEPS = 128;
 
 vec3 ray_march(in vec3 ro, in vec3 rd)
 {
@@ -79,7 +82,6 @@ vec3 ray_march(in vec3 ro, in vec3 rd)
     tNear = max(tNear, 0.0);
     
     float pathLength = tFar - tNear;
-    const float NUM_OF_STEPS = 128;
     float STEP_SIZE = pathLength / float(NUM_OF_STEPS);
     
     float jitter;
@@ -154,7 +156,6 @@ vec3 ray_march_dvr(in vec3 ro, in vec3 rd)
     tNear = max(tNear, 0.0);
     
     float pathLength = tFar - tNear;
-    const float NUM_OF_STEPS = 128;
     float STEP_SIZE = pathLength / float(NUM_OF_STEPS);
     
     float jitter;
@@ -171,7 +172,9 @@ vec3 ray_march_dvr(in vec3 ro, in vec3 rd)
 
         vec3 p = ro + rd * t;
 
-        if (p.x > clipX || p.y > clipY || p.z > clipZ) {
+        if ((p.x > clipX || p.x < negClipX) || 
+            (p.y > clipY || p.y < negClipY) || 
+            (p.z > clipZ || p.z < negClipZ)) {
             t += STEP_SIZE;
             continue;
         }
@@ -210,15 +213,20 @@ void main()
 {
 	vec2 uv = gl_FragCoord.xy / vec2(1920.0, 1080.0);
     uv = uv * 2.0 - 1.0;
-	uv.x *= (1920.0 / 1080.0); 
+	uv.x *= (1920.0 / 1080.0);
 	
 	vec3 ro = camera_position - vec3(0.0, 0.0, 1.5);
 	
-    float focalLength = 1.5; 
+    float focalLength = 1.5;
     
     vec3 rd = normalize(camForward * focalLength + camRight * uv.x + camUp * uv.y);
 
     light_position = camera_position;
+
+    if (optimize_in_mov) {
+        if (camMov) NUM_OF_STEPS = 32;
+        else NUM_OF_STEPS = 128;
+    }
 
 	if (use_dvr) {
 		FragColor = vec4(ray_march_dvr(ro, rd), 1.0);

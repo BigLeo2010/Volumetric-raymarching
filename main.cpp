@@ -107,7 +107,7 @@ int main()
 	glViewport(0, 0, engine.WIDTH, engine.HEIGHT);
 
 
-	/* ВОТ ЭТУ ХУЙНЮ НЕ ТРОГАТЬ */
+	// basic shader
 
 	Shader shaderProgram("default.vert", "default.frag");
 
@@ -120,8 +120,6 @@ int main()
 
 	VAO1.Unbind();
 	VBO1.Unbind();
-
-	/* ВСЕ, МОЖНО ТРОГАТЬ ДАЛЬШЕ */
 
 	// volume config
 
