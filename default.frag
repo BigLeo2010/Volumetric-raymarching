@@ -19,6 +19,7 @@ uniform int frameIndex;
 uniform bool STBNsmooth;
 uniform bool use_dvr;
 uniform bool optimize_in_mov;
+uniform bool high_quality;
 
 uniform float negClipX;
 uniform float negClipY;
@@ -225,6 +226,7 @@ void main()
 
     if (optimize_in_mov) {
         if (camMov) NUM_OF_STEPS = 32;
+        else if(high_quality) NUM_OF_STEPS = 256;
         else NUM_OF_STEPS = 128;
     }
 

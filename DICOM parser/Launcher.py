@@ -15,7 +15,6 @@ class DicomLauncherApp:
         self.root.geometry("640x450")
         self.root.minsize(550, 350)
 
-        # Переменные теперь хранят списки для поддержки множества файлов
         self.dicom_paths = []
         self.all_metadata = []
         self.all_pixels = []
@@ -29,7 +28,6 @@ class DicomLauncherApp:
         main_frame = ttk.Frame(self.root, padding="20")
         main_frame.pack(fill=tk.BOTH, expand=True)
 
-        # 1. Секция выбора файлов
         file_frame = ttk.LabelFrame(
             main_frame, text=" Выберите DICOM файлы (можно несколько) ", padding="10"
         )
@@ -43,7 +41,6 @@ class DicomLauncherApp:
         )
         browse_btn.pack(side=tk.RIGHT)
 
-        # 2. Секция информации об объеме
         self.info_frame = ttk.LabelFrame(
             main_frame, text=" Параметры суммарного объема ", padding="15"
         )
@@ -74,7 +71,6 @@ class DicomLauncherApp:
         )
         self.lbl_modality.pack(anchor=tk.W, pady=2)
 
-        # 3. Кнопка подтверждения и запуска
         self.submit_btn = ttk.Button(
             main_frame,
             text="Запуск пакета",
@@ -84,20 +80,15 @@ class DicomLauncherApp:
         self.submit_btn.pack(fill=tk.X, ipady=5)
 
     def _browse_files(self):
-        # ИСПРАВЛЕНО: Добавлен фильтр * без расширения, чтобы видеть файлы типа image_0
         file_paths = filedialog.askopenfilenames(
             title="Открыть DICOM файлы",
             filetypes=[
-                ("Все файлы", "*.*"),  # Теперь этот пункт будет главным или доступным
+                ("Все файлы", "*.*"),
                 ("DICOM файлы", "*.dcm *.dicom")
             ],
         )
         if file_paths:
             file_paths = list(file_paths)
-            
-            # Сортируем файлы по имени (важно для правильного порядка слоев: image_0, image_1...)
-            # Обычная сортировка может выстроить их как image_0, image_10, image_11...
-            # Если возникнут проблемы с порядком, отсортируем точнее. Пока делаем базовую:
             file_paths.sort()
 
             self.path_entry.delete(0, tk.END)
@@ -118,7 +109,6 @@ class DicomLauncherApp:
                 continue
             
             try:
-                # Вызов вашего оригинального парсера для каждого файла отдельно
                 parser = UniversalDicomParser(path, force=True)
                 metadata, pixels = parser.parse()
                 
@@ -135,7 +125,7 @@ class DicomLauncherApp:
         self.dicom_paths = valid_paths
 
         if errors:
-            error_msg = "\n".join(errors[:5]) # Показываем первые 5 ошибок
+            error_msg = "\n".join(errors[:5])
             if len(errors) > 5:
                 error_msg += f"\n...и еще {len(errors) - 5} ошибок."
             messagebox.showwarning("Проблемы при парсинге", f"Некоторые файлы не удалось прочесть:\n\n{error_msg}")
@@ -152,7 +142,6 @@ class DicomLauncherApp:
         final_height = 0
         dtype_str = "—"
 
-        # Проверяем размеры всех файлов, чтобы они совпадали по W и H
         sizes_match = True
         
         for idx, pixels in enumerate(self.all_pixels):
@@ -183,7 +172,6 @@ class DicomLauncherApp:
         )
         self.lbl_dtype.config(text=f"Тип данных (Dtype): {dtype_str}")
 
-        # Берем данные пациента из первого успешного файла
         first_meta = self.all_metadata[0]
         patient = first_meta.get("(0010,0010) PatientName", "Не указан")
         modality = first_meta.get("(0008,0060) Modality", "Не указана")
@@ -214,27 +202,22 @@ class DicomLauncherApp:
             raw_filename = "volume_data.raw"
             config_filename = "volume_config.txt"
 
-            # Определяем базовые размеры по первому файлу
             first_shape = self.all_pixels[0].shape
             if len(first_shape) == 3:
                 _, height, width = first_shape
             else:
                 height, width = first_shape
 
-            # Склеиваем массивы всех файлов в один общий массив по оси глубины
-            # Для этого приводим все к 3D (добавляем ось, если файл был 2D)
             prepared_volumes = []
             for pixels in self.all_pixels:
                 if len(pixels.shape) == 2:
-                    prepared_volumes.append(pixels[np.newaxis, :, :]) # Из (H, W) делаем (1, H, W)
+                    prepared_volumes.append(pixels[np.newaxis, :, :])
                 else:
                     prepared_volumes.append(pixels)
 
-            # Объединяем все слои в один большой монолитный массив
             full_volume = np.concatenate(prepared_volumes, axis=0)
             depth = full_volume.shape[0]
 
-            # === Нормализация всего объема целиком в uint8 ===
             img_min, img_max = full_volume.min(), full_volume.max()
             
             if img_max - img_min != 0:
@@ -242,19 +225,14 @@ class DicomLauncherApp:
             else:
                 normalized_pixels = np.zeros(full_volume.shape, dtype=np.uint8)
 
-            # Записываем байты единого склеенного объема в .raw
             normalized_pixels.tofile(raw_filename)
 
-            # Генерируем файл конфигурации
             with open(config_filename, "w", encoding="utf-8") as config_file:
                 config_file.write(f"{width}\n")
                 config_file.write(f"{height}\n")
                 config_file.write(f"{depth}\n")
                 config_file.write(f"uint8\n")
                 
-                # Записываем пути к файлам. 
-                # Так как файлов много, мы запишем их через запятую или построчно. 
-                # Ниже пишем пути построчно (начиная с первого главного файла)
                 for path in self.dicom_paths:
                     config_file.write(f"{path}\n")
 

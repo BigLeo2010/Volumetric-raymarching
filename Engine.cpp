@@ -2,7 +2,7 @@
 #include <algorithm>
 
 Camera* Engine::pCamera = nullptr;
-bool Engine::rotate = true;
+bool Engine::rotate = false;
 
 void Engine::scroll_callback(GLFWwindow* window, double xoffset, double yoffset) {
 	if (pCamera != nullptr) {
