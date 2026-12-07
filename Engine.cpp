@@ -68,9 +68,9 @@ void Engine::Load(GLFWwindow* window, Shader& shaderProgram, VAO& vao, VBO& vbo,
 	settings.InitGUI(window);
 }
 
-void Engine::UIRender(double fps) {
+void Engine::UIRender(double fps, GLFWwindow* window) {
 	settings.UIInputs();
-	settings.CreateGUI(fps, *teapotTexture, rotate);
+	settings.CreateGUI(fps, *teapotTexture, rotate, window);
 }
 
 void Engine::CameraRender(GLFWwindow* window, float deltaTime) {

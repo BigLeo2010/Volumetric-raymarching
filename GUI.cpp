@@ -1,6 +1,8 @@
 #include "GUI.h"
 #include <string>
 
+glm::vec2 GUI::resolution = glm::vec2(1920, 1080);
+
 float GUI::isoMin = 0.2f;
 float GUI::isoMax = 1.0f;
 
@@ -22,7 +24,47 @@ ImGradientMark* GUI::draggingMark = nullptr;
 ImGradientMark* GUI::selectedMark = nullptr;
 unsigned int GUI::colorID = 0;
 
+void change_window_size(GLFWwindow* window, int width, int height) {
+    GLFWmonitor* monitor = glfwGetPrimaryMonitor();
+    if (monitor) {
+        const GLFWvidmode* mode = glfwGetVideoMode(monitor);
+        if (mode && (width >= mode->width || height >= mode->height)) {
+            glfwMaximizeWindow(window);
+            return;
+        }
+    }
+
+    if (glfwGetWindowAttrib(window, GLFW_MAXIMIZED)) {
+        glfwRestoreWindow(window);
+    }
+
+    glfwSetWindowSize(window, width, height);
+
+    if (monitor) {
+        int monitor_x, monitor_y, monitor_width, monitor_height;
+        glfwGetMonitorWorkarea(monitor, &monitor_x, &monitor_y, &monitor_width, &monitor_height);
+
+        int frame_left, frame_top, frame_right, frame_bottom;
+        glfwGetWindowFrameSize(window, &frame_left, &frame_top, &frame_right, &frame_bottom);
+
+        int full_window_width = width + frame_left + frame_right;
+        int full_window_height = height + frame_top + frame_bottom;
+
+        int new_x = monitor_x + (monitor_width - full_window_width) / 2;
+        int new_y = monitor_y + (monitor_height - full_window_height) / 2;
+
+        glfwSetWindowPos(window, new_x, new_y);
+    }
+}
+
+
 GUI::GUI() {}
+
+void framebuffer_size_callback(GLFWwindow* window, int width, int height) {
+    if (width > 0 && height > 0) {
+        glViewport(0, 0, width, height);
+    }
+}
 
 void GUI::InitGUI(GLFWwindow* window) {
     IMGUI_CHECKVERSION();
@@ -40,6 +82,7 @@ void GUI::InitGUI(GLFWwindow* window) {
     ImGui_ImplOpenGL3_Init("#version 330");
 
     windowGUI = window;
+    glfwSetFramebufferSizeCallback(window, framebuffer_size_callback);
 
     glGenTextures(1, &colorID);
     glBindTexture(GL_TEXTURE_1D, colorID);
@@ -78,6 +121,10 @@ void GUI::UIInputs() {
 }
 
 void GUI::UniformValues(Shader& shader) {
+    if (change_size) {
+        shader.SetVec2("u_resolution", resolution.x, resolution.y);
+        change_size = false;
+    }
     shader.SetFloat("isoMax", isoMax);
     shader.SetFloat("isoMin", isoMin);
     shader.SetFloat("negClipX", negClipX);
@@ -96,7 +143,7 @@ void GUI::UniformValues(Shader& shader) {
     shader.SetInt("colorRamp", 5);
 }
 
-void GUI::CreateGUI(double fps, Texture& noise3DTexture, bool& canRotate) {
+void GUI::CreateGUI(double fps, Texture& noise3DTexture, bool& canRotate, GLFWwindow* window) {
     ImGui_ImplOpenGL3_NewFrame();
     ImGui_ImplGlfw_NewFrame();
     ImGui::NewFrame();
@@ -111,12 +158,17 @@ void GUI::CreateGUI(double fps, Texture& noise3DTexture, bool& canRotate) {
 
     ImGuiWindowFlags window_flags = ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoCollapse;
 
-
     {
         ImGui::Begin("Настройки");
 
         std::string fpsTitle = "FPS: " + std::to_string(int(fps));
         ImGui::Text("%s", fpsTitle.c_str());
+
+        ImGui::InputFloat2("Разрешение", &resolution.x);
+        if (ImGui::Button("Сменить разрешение", ImVec2(200, 25))) {
+            change_window_size(window, resolution.x, resolution.y);
+            change_size = true;
+        }
 
         ImGui::Text("Плотность:");
         ImGui::SliderFloat("Мин. плотность", &isoMin, 0.0f, 1.0f);

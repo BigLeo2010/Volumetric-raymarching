@@ -3,6 +3,8 @@ out vec4 FragColor;
 
 in vec3 pos;
 
+uniform vec2 u_resolution;
+
 uniform vec3 camera_position;
 uniform vec3 camForward; 
 uniform vec3 camRight;
@@ -227,6 +229,10 @@ void main()
     if (optimize_in_mov) {
         if (camMov) NUM_OF_STEPS = 32;
         else if(high_quality) NUM_OF_STEPS = 256;
+        else NUM_OF_STEPS = 128;
+    }
+    else{
+        if(high_quality) NUM_OF_STEPS = 256;
         else NUM_OF_STEPS = 128;
     }
 

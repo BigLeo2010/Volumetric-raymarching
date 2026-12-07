@@ -37,7 +37,7 @@ public:
 
 	static void scroll_callback(GLFWwindow* window, double xoffset, double yoffset);
 	void Load(GLFWwindow* window, Shader& shaderProgram, VAO& vao, VBO& vbo, const char path[], const int sizeX, const int sizeY, const int sizeZ);
-	void UIRender(double fps);
+	void UIRender(double fps, GLFWwindow* window);
 	void CameraRender(GLFWwindow* window, float deltaTime);
 	void Render(Shader& shaderProgram);
 	void UIEnd(Shader& shaderProgram);

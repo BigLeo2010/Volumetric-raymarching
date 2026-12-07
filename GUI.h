@@ -16,6 +16,10 @@ class GUI {
 public:
 	ImGuiIO* io = nullptr;
 	GLFWwindow* windowGUI = nullptr;
+	bool change_size = true;
+
+	static glm::vec2 resolution;
+
 	static float isoMin;
 	static float isoMax;
 
@@ -43,7 +47,7 @@ public:
 	void InitGUI(GLFWwindow* window);
 	void UIInputs();
 	void UniformValues(Shader& shader);
-	void CreateGUI(double fps, Texture& noise3DTexture, bool& canRotate);
+	void CreateGUI(double fps, Texture& noise3DTexture, bool& canRotate, GLFWwindow* window);
 	void Render();
 	~GUI();
 };

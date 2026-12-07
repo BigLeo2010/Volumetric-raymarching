@@ -42,42 +42,6 @@ GLfloat vertices[] = {
 	 -1.0f, -1.0f, 0.0f   // 1. Низ-лево
 };
 
-void change_window_size(GLFWwindow* window, int width, int height) {
-	GLFWmonitor* monitor = glfwGetPrimaryMonitor();
-	if (monitor) {
-		const GLFWvidmode* mode = glfwGetVideoMode(monitor);
-		if (mode) {
-			if (width >= mode->width || height >= mode->height) {
-				glfwMaximizeWindow(window);
-
-				int display_w, display_h;
-				glfwGetFramebufferSize(window, &display_w, &display_h);
-				glViewport(0, 0, display_w, display_h);
-				return;
-			}
-		}
-	}
-
-	glfwSetWindowSize(window, width, height);
-	glViewport(0, 0, width, height);
-
-	if (monitor) {
-		int monitor_x, monitor_y, monitor_width, monitor_height;
-		glfwGetMonitorWorkarea(monitor, &monitor_x, &monitor_y, &monitor_width, &monitor_height);
-
-		int frame_left, frame_top, frame_right, frame_bottom;
-		glfwGetWindowFrameSize(window, &frame_left, &frame_top, &frame_right, &frame_bottom);
-
-		int full_window_width = width + frame_left + frame_right;
-		int full_window_height = height + frame_top + frame_bottom;
-
-		int new_x = monitor_x + (monitor_width - full_window_width) / 2;
-		int new_y = monitor_y + (monitor_height - full_window_height) / 2;
-
-		glfwSetWindowPos(window, new_x, new_y);
-	}
-}
-
 int main() 
 {
 	system("chcp 1251 > nul");
@@ -178,7 +142,7 @@ int main()
 	{
 		glfwPollEvents();
 
-		engine.UIRender(fps);
+		engine.UIRender(fps, window);
 
 		glClearColor(backgroundColor[0], backgroundColor[1], backgroundColor[2], 1.0f);
 		glClear(GL_COLOR_BUFFER_BIT);
